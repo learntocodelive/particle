@@ -8,7 +8,7 @@
     "build": "tsc",
     "dev": "tsc --watch"
   },
-  "dependencies": {
-    "@particle/core": "*"
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
