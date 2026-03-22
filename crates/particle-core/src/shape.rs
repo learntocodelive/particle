@@ -16,7 +16,7 @@ pub enum Form {
 }
 
 /// A triangle mesh with vertices, normals, UVs, and indices.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Mesh {
     pub vertices: Vec<Vec3>,
     pub normals: Vec<Vec3>,

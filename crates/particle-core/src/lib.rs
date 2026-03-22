@@ -4,6 +4,7 @@
 //! and the operations vocabulary (shape, place, compose).
 
 pub mod material;
+pub mod mesh_gen;
 pub mod shape;
 pub mod artifact;
 pub mod types;
