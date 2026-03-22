@@ -4,8 +4,12 @@
   "description": "Browser runtime — loads WASM, initializes wgpu renderer, chunk loader",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "module": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
