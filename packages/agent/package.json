@@ -4,11 +4,19 @@
   "description": "MCP tool server for LLM agent integration with the Particle framework",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "particle-agent": "dist/index.js"
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch"
   },
   "dependencies": {
-    "@particle/core": "workspace:*"
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^25.0.0"
   }
 }
