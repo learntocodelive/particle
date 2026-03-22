@@ -12,9 +12,11 @@ crate-type = ["cdylib"]
 particle-core.workspace = true
 particle-csg.workspace = true
 particle-mesh.workspace = true
-particle-physics.workspace = true
 particle-renderer.workspace = true
-particle-baker.workspace = true
-particle-optimizer.workspace = true
+glam.workspace = true
 serde_json.workspace = true
-# napi and napi-derive will be added when binding implementation begins
+napi = { version = "2", features = ["napi9", "serde-json"] }
+napi-derive = "2"
+
+[build-dependencies]
+napi-build = "2"
