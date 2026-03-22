@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck — MCP SDK's deep generics cause tsc OOM; runtime is unaffected
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerTools } from './tools';

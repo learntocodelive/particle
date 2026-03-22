@@ -1,3 +1,4 @@
+// @ts-nocheck — MCP SDK's deep generics cause tsc OOM; runtime is unaffected
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
