@@ -1,8 +1,9 @@
 use glam::Vec3;
 use particle_core::mesh_gen::{
-    generate_box, generate_cone, generate_cylinder, generate_plane, generate_sphere,
+    generate_box, generate_cone, generate_cylinder, generate_mesh, generate_plane, generate_sphere,
     generate_torus, generate_wedge,
 };
+use particle_core::shape::Form;
 
 #[test]
 fn test_box_generates_correct_vertex_count() {
@@ -153,4 +154,36 @@ fn test_plane_is_flat() {
     }
     assert_eq!(mesh.vertices.len(), 4);
     assert_eq!(mesh.indices.len(), 6);
+}
+
+// --- generate_mesh dispatcher tests ---
+
+#[test]
+fn test_generate_mesh_dispatches_box() {
+    let mesh = generate_mesh(&Form::Box { size: Vec3::new(1.0, 1.0, 1.0) }, 16);
+    assert_eq!(mesh.vertices.len(), 24);
+}
+
+#[test]
+fn test_generate_mesh_dispatches_sphere() {
+    let mesh = generate_mesh(&Form::Sphere { radius: 1.0 }, 16);
+    assert!(!mesh.vertices.is_empty());
+}
+
+#[test]
+fn test_generate_mesh_dispatches_all_forms() {
+    let forms = vec![
+        Form::Box { size: Vec3::ONE },
+        Form::Cylinder { radius: 0.5, height: 1.0 },
+        Form::Sphere { radius: 1.0 },
+        Form::Cone { radius: 0.5, height: 1.0 },
+        Form::Torus { radius: 1.0, inner_radius: 0.25 },
+        Form::Wedge { size: Vec3::ONE },
+        Form::Plane { size: [1.0, 1.0] },
+    ];
+    for form in &forms {
+        let mesh = generate_mesh(form, 16);
+        assert!(!mesh.vertices.is_empty(), "Empty mesh for {:?}", form);
+        assert!(!mesh.indices.is_empty(), "No indices for {:?}", form);
+    }
 }

@@ -2,7 +2,31 @@ use std::f32::consts::PI;
 
 use glam::Vec3;
 
-use crate::shape::Mesh;
+use crate::shape::{Form, Mesh};
+
+/// Dispatch mesh generation for any [`Form`] variant.
+///
+/// # Examples
+///
+/// ```
+/// use glam::Vec3;
+/// use particle_core::mesh_gen::generate_mesh;
+/// use particle_core::shape::Form;
+///
+/// let mesh = generate_mesh(&Form::Box { size: Vec3::ONE }, 16);
+/// assert_eq!(mesh.vertices.len(), 24);
+/// ```
+pub fn generate_mesh(form: &Form, segments: u32) -> Mesh {
+    match form {
+        Form::Box { size } => generate_box(*size),
+        Form::Cylinder { radius, height } => generate_cylinder(*radius, *height, segments),
+        Form::Sphere { radius } => generate_sphere(*radius, segments),
+        Form::Cone { radius, height } => generate_cone(*radius, *height, segments),
+        Form::Torus { radius, inner_radius } => generate_torus(*radius, *inner_radius, segments),
+        Form::Wedge { size } => generate_wedge(*size),
+        Form::Plane { size } => generate_plane(*size),
+    }
+}
 
 /// Generate a box mesh centered at origin with the given size (width, height, depth).
 ///
