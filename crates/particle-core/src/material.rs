@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::types::Color;
@@ -39,5 +41,47 @@ impl Particle {
             emissive: None,
             hardness: 0.5,
         }
+    }
+}
+
+/// A registry for managing named [`Particle`] definitions.
+///
+/// # Examples
+///
+/// ```
+/// use particle_core::material::{Particle, ParticleRegistry};
+///
+/// let mut reg = ParticleRegistry::new();
+/// reg.register(Particle::new("wood"));
+/// assert!(reg.get("wood").is_some());
+/// ```
+#[derive(Debug, Clone, Default)]
+pub struct ParticleRegistry {
+    particles: HashMap<String, Particle>,
+}
+
+impl ParticleRegistry {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Register a particle, replacing any existing entry with the same name.
+    pub fn register(&mut self, particle: Particle) {
+        self.particles.insert(particle.name.clone(), particle);
+    }
+
+    /// Look up a particle by name.
+    pub fn get(&self, name: &str) -> Option<&Particle> {
+        self.particles.get(name)
+    }
+
+    /// Return all registered particle names (order is unspecified).
+    pub fn list(&self) -> Vec<String> {
+        self.particles.keys().cloned().collect()
+    }
+
+    /// Return the `weight` field of the named particle, or `0.0` if not found.
+    pub fn density(&self, name: &str) -> f32 {
+        self.particles.get(name).map_or(0.0, |p| p.weight)
     }
 }
