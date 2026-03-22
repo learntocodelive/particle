@@ -11,5 +11,9 @@
   },
   "dependencies": {
     "@particle/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^25.0.0"
   }
 }
