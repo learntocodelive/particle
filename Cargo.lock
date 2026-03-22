@@ -1536,9 +1536,12 @@ dependencies = [
 name = "particle-wasm"
 version = "0.1.0"
 dependencies = [
+ "glam",
+ "js-sys",
  "particle-core",
- "particle-physics",
- "particle-renderer",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]
