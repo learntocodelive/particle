@@ -1,5 +1,8 @@
 use glam::Vec3;
-use particle_core::mesh_gen::{generate_box, generate_cylinder, generate_sphere};
+use particle_core::mesh_gen::{
+    generate_box, generate_cone, generate_cylinder, generate_plane, generate_sphere,
+    generate_torus, generate_wedge,
+};
 
 #[test]
 fn test_box_generates_correct_vertex_count() {
@@ -105,3 +108,49 @@ fn test_sphere_vertices_on_surface() {
     }
 }
 
+// --- Cone tests ---
+
+#[test]
+fn test_cone_bounding_box() {
+    let mesh = generate_cone(0.5, 1.0, 16);
+    let bb = mesh.bounding_box();
+    assert!((bb.size().y - 1.0).abs() < 1e-5);
+    assert!((bb.size().x - 1.0).abs() < 0.05);
+}
+
+#[test]
+fn test_cone_has_apex_at_top() {
+    let mesh = generate_cone(0.5, 1.0, 16);
+    let max_y = mesh.vertices.iter().map(|v| v.y).fold(f32::NEG_INFINITY, f32::max);
+    assert!((max_y - 0.5).abs() < 1e-5);
+}
+
+// --- Torus test ---
+
+#[test]
+fn test_torus_bounding_box() {
+    let mesh = generate_torus(1.0, 0.25, 16);
+    let bb = mesh.bounding_box();
+    assert!((bb.size().x - 2.5).abs() < 0.15, "x={}", bb.size().x);
+    assert!((bb.size().y - 0.5).abs() < 0.05, "y={}", bb.size().y);
+}
+
+// --- Wedge test ---
+
+#[test]
+fn test_wedge_vertex_count() {
+    let mesh = generate_wedge(Vec3::new(1.0, 1.0, 1.0));
+    assert_eq!(mesh.vertices.len(), 18);
+}
+
+// --- Plane test ---
+
+#[test]
+fn test_plane_is_flat() {
+    let mesh = generate_plane([2.0, 3.0]);
+    for v in &mesh.vertices {
+        assert!((v.y).abs() < 1e-5, "Plane vertex not flat: {:?}", v);
+    }
+    assert_eq!(mesh.vertices.len(), 4);
+    assert_eq!(mesh.indices.len(), 6);
+}
