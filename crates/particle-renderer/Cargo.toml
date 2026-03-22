@@ -12,4 +12,5 @@ bytemuck.workspace = true
 thiserror.workspace = true
 image.workspace = true
 log.workspace = true
-# wgpu will be added when renderer implementation begins
+wgpu = "24"
+pollster = "0.4"
