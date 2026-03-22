@@ -9,3 +9,5 @@ description = "CSG boolean operations for Particle framework"
 particle-core.workspace = true
 glam.workspace = true
 thiserror.workspace = true
+csgrs = { version = "0.20", default-features = false, features = ["f64", "delaunay"] }
+nalgebra = "0.33"
