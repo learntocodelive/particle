@@ -9,6 +9,6 @@
     "dev": "tsc --watch"
   },
   "dependencies": {
-    "@particle/core": "workspace:*"
+    "@particle/core": "*"
   }
 }
