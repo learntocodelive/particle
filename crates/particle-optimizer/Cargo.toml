@@ -1,0 +1,11 @@
+[package]
+name = "particle-optimizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "LOD generation and mesh optimization for Particle framework"
+
+[dependencies]
+particle-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true

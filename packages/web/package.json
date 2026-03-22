@@ -1,0 +1,11 @@
+{
+  "name": "@particle/web",
+  "version": "0.1.0",
+  "description": "Browser runtime — loads WASM, initializes wgpu renderer, chunk loader",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  }
+}

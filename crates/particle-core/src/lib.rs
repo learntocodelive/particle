@@ -1,0 +1,13 @@
+//! Particle Core — foundational types for the Particle framework.
+//!
+//! Defines particles (materials), shapes (geometric forms), artifacts (composed objects),
+//! and the operations vocabulary (shape, place, compose).
+
+pub mod material;
+pub mod shape;
+pub mod artifact;
+pub mod types;
+
+pub use material::Particle;
+pub use shape::Shape;
+pub use artifact::Artifact;

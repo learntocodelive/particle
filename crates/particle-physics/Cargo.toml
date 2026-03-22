@@ -1,0 +1,12 @@
+[package]
+name = "particle-physics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Gravity and collision detection for Particle framework"
+
+[dependencies]
+particle-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true
+# rapier3d and parry3d will be added when physics implementation begins

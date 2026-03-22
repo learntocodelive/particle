@@ -1,0 +1,20 @@
+[package]
+name = "particle-napi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "napi-rs bindings exposing Particle engine to Node.js/TypeScript"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+particle-core.workspace = true
+particle-csg.workspace = true
+particle-mesh.workspace = true
+particle-physics.workspace = true
+particle-renderer.workspace = true
+particle-baker.workspace = true
+particle-optimizer.workspace = true
+serde_json.workspace = true
+# napi and napi-derive will be added when binding implementation begins

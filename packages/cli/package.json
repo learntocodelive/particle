@@ -1,0 +1,15 @@
+{
+  "name": "@particle/cli",
+  "version": "0.1.0",
+  "description": "CLI tools for the Particle framework — dev, preview, build, validate, inspect",
+  "bin": {
+    "particle": "dist/bin.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@particle/core": "workspace:*"
+  }
+}

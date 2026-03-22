@@ -1,0 +1,11 @@
+[package]
+name = "particle-mesh"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Mesh sculpting operations — round, bevel, smooth, extrude, taper"
+
+[dependencies]
+particle-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true

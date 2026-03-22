@@ -1,0 +1,11 @@
+[package]
+name = "particle-csg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CSG boolean operations for Particle framework"
+
+[dependencies]
+particle-core.workspace = true
+glam.workspace = true
+thiserror.workspace = true

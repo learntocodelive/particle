@@ -1,0 +1,15 @@
+[package]
+name = "particle-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "wasm-bindgen bindings for Particle browser runtime"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+particle-core.workspace = true
+particle-renderer.workspace = true
+particle-physics.workspace = true
+# wasm-bindgen will be added when WASM implementation begins

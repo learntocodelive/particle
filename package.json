@@ -1,0 +1,15 @@
+{
+  "name": "particle-framework",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A particle-up 3D world-building framework — Rust engine + TypeScript surface",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:rust": "cargo build --release",
+    "build:rust:wasm": "cargo build --release --target wasm32-unknown-unknown -p particle-wasm",
+    "check:rust": "cargo check",
+    "test:rust": "cargo test"
+  }
+}

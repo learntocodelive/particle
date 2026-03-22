@@ -1,0 +1,14 @@
+{
+  "name": "@particle/agent",
+  "version": "0.1.0",
+  "description": "MCP tool server for LLM agent integration with the Particle framework",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@particle/core": "workspace:*"
+  }
+}

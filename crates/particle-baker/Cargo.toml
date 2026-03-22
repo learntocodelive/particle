@@ -1,0 +1,12 @@
+[package]
+name = "particle-baker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Texture baking and UV unwrapping for Particle framework"
+
+[dependencies]
+particle-core.workspace = true
+glam.workspace = true
+image.workspace = true
+thiserror.workspace = true

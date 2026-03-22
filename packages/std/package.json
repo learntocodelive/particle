@@ -1,0 +1,14 @@
+{
+  "name": "@particle/std",
+  "version": "0.1.0",
+  "description": "Standard library — built-in particles (wood, metal, sand, etc.) and common artifact templates",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@particle/core": "workspace:*"
+  }
+}

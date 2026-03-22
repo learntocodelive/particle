@@ -1,0 +1,13 @@
+[package]
+name = "particle-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core types for the Particle framework — shapes, artifacts, particles, materials"
+
+[dependencies]
+glam.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+bytemuck.workspace = true
+thiserror.workspace = true
