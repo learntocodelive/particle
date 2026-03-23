@@ -91,3 +91,61 @@ impl Default for Transform {
         }
     }
 }
+
+impl Transform {
+    /// Apply this transform to a point: scale → rotate → translate.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use glam::Vec3;
+    /// use particle_core::types::Transform;
+    ///
+    /// let t = Transform {
+    ///     position: Vec3::new(1.0, 0.0, 0.0),
+    ///     rotation: Vec3::ZERO,
+    ///     scale: Vec3::ONE,
+    /// };
+    /// let p = t.transform_point(Vec3::new(0.5, 0.0, 0.0));
+    /// assert!((p.x - 1.5).abs() < 1e-5);
+    /// ```
+    pub fn transform_point(&self, point: Vec3) -> Vec3 {
+        let scaled = point * self.scale;
+        let rotation = glam::Quat::from_euler(
+            glam::EulerRot::YXZ,
+            self.rotation.y.to_radians(),
+            self.rotation.x.to_radians(),
+            self.rotation.z.to_radians(),
+        );
+        rotation * scaled + self.position
+    }
+
+    /// Apply rotation only to a direction vector (for normals).
+    ///
+    /// Position is ignored and the result is normalized. Safe to call with a
+    /// zero vector — returns `Vec3::ZERO` in that case.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use glam::Vec3;
+    /// use particle_core::types::Transform;
+    ///
+    /// let t = Transform {
+    ///     position: Vec3::new(10.0, 0.0, 0.0),
+    ///     rotation: Vec3::ZERO,
+    ///     scale: Vec3::ONE,
+    /// };
+    /// let d = t.transform_direction(Vec3::Y);
+    /// assert!((d.length() - 1.0).abs() < 1e-5);
+    /// ```
+    pub fn transform_direction(&self, dir: Vec3) -> Vec3 {
+        let rotation = glam::Quat::from_euler(
+            glam::EulerRot::YXZ,
+            self.rotation.y.to_radians(),
+            self.rotation.x.to_radians(),
+            self.rotation.z.to_radians(),
+        );
+        (rotation * dir).normalize_or_zero()
+    }
+}

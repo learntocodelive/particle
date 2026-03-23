@@ -217,14 +217,14 @@ impl ParticleWasmEngine {
                 .get(&child.shape.particle_name)
                 .map(|p| [p.color.r, p.color.g, p.color.b])
                 .unwrap_or([0.5, 0.5, 0.5]);
-            let offset = child.transform.position;
-
             let vertices = &child.shape.mesh.vertices;
             let normals = &child.shape.mesh.normals;
 
             for i in 0..vertices.len() {
-                let v = vertices[i] + offset;
-                let n = normals.get(i).copied().unwrap_or(glam::Vec3::Y);
+                let v = child.transform.transform_point(vertices[i]);
+                let n = child.transform.transform_direction(
+                    normals.get(i).copied().unwrap_or(glam::Vec3::Y),
+                );
                 data.extend_from_slice(&[
                     v.x, v.y, v.z, n.x, n.y, n.z, color[0], color[1], color[2],
                 ]);

@@ -94,7 +94,6 @@ fn build_mesh_data(artifact: &Artifact, registry: &ParticleRegistry) -> (Vec<Ver
 
     for child in &artifact.children {
         let mesh = &child.shape.mesh;
-        let offset = child.transform.position;
 
         // Look up the particle color; fall back to grey.
         let color = registry
@@ -105,12 +104,13 @@ fn build_mesh_data(artifact: &Artifact, registry: &ParticleRegistry) -> (Vec<Ver
         let base_index = vertices.len() as u32;
 
         for i in 0..mesh.vertices.len() {
-            let pos = mesh.vertices[i] + offset;
-            let normal = if i < mesh.normals.len() {
+            let pos = child.transform.transform_point(mesh.vertices[i]);
+            let raw_normal = if i < mesh.normals.len() {
                 mesh.normals[i]
             } else {
                 Vec3::Y
             };
+            let normal = child.transform.transform_direction(raw_normal);
             vertices.push(Vertex {
                 position: pos.into(),
                 normal: normal.into(),

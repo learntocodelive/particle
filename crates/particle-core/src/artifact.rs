@@ -57,10 +57,14 @@ impl Artifact {
         let mut max = glam::Vec3::splat(f32::MIN);
 
         for child in &self.children {
-            let child_bb = child.shape.mesh.bounding_box();
-            let offset = child.transform.position;
-            min = min.min(child_bb.min + offset);
-            max = max.max(child_bb.max + offset);
+            // Transform each vertex individually so rotation and scale are
+            // accounted for — an AABB corner transform would be incorrect for
+            // rotated shapes.
+            for v in &child.shape.mesh.vertices {
+                let transformed = child.transform.transform_point(*v);
+                min = min.min(transformed);
+                max = max.max(transformed);
+            }
         }
 
         Aabb::new(min, max)

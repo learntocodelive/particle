@@ -31,12 +31,13 @@ pub fn merge_artifact_meshes(artifact: &Artifact) -> Mesh {
 
     for child in &artifact.children {
         let base = vertices.len() as u32;
-        let offset = child.transform.position;
 
         for v in &child.shape.mesh.vertices {
-            vertices.push(*v + offset);
+            vertices.push(child.transform.transform_point(*v));
         }
-        normals.extend_from_slice(&child.shape.mesh.normals);
+        for n in &child.shape.mesh.normals {
+            normals.push(child.transform.transform_direction(*n));
+        }
         uvs.extend_from_slice(&child.shape.mesh.uvs);
         for idx in &child.shape.mesh.indices {
             indices.push(idx + base);
