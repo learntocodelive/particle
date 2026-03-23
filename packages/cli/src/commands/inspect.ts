@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { loadRecipe, getParticleApi } from '../recipe-loader';
 
 interface ArtifactInfo {
   dimensions: { x: number; y: number; z: number };
@@ -11,6 +12,9 @@ interface ArtifactInfo {
 
 /**
  * Prints metadata and engine inspection data for a named artifact.
+ *
+ * Loads the .artifact.ts recipe file, executes it to register the artifact
+ * with the engine, then queries the engine for rich metadata.
  */
 export async function inspectCmd(args: string[]): Promise<void> {
   const artifactName = args[0];
@@ -20,43 +24,50 @@ export async function inspectCmd(args: string[]): Promise<void> {
   }
 
   const dir = findProjectDir();
-  const artifactDir = path.join(dir, 'artifacts');
-  const files = scanForArtifact(artifactDir, artifactName);
+  const artifactFile = findArtifactFile(dir, artifactName);
 
-  if (files.length > 0) {
-    console.log(`\nArtifact: ${artifactName}`);
-    console.log(`  File: ${path.relative(dir, files[0])}`);
-
-    const stat = fs.statSync(files[0]);
-    console.log(`  Size: ${stat.size} bytes`);
-    console.log(`  Modified: ${stat.mtime.toISOString()}`);
-  } else {
-    console.log(`\nArtifact '${artifactName}' not found in ${artifactDir}`);
+  if (!artifactFile) {
+    console.log(`\nArtifact '${artifactName}' not found in ${path.join(dir, 'artifacts')}/`);
+    process.exit(1);
   }
 
-  // Attempt engine-level inspection for rich metadata.
+  console.log(`\nArtifact: ${artifactName}`);
+  console.log(`  File: ${path.relative(dir, artifactFile)}`);
+
+  const stat = fs.statSync(artifactFile);
+  console.log(`  Size: ${stat.size} bytes`);
+  console.log(`  Modified: ${stat.mtime.toISOString()}`);
+
   try {
-    const engine = loadEngine();
-    if (engine) {
-      const info = (engine as { inspect: (name: string) => ArtifactInfo }).inspect(artifactName);
-      console.log(
-        `\n  Dimensions: ${info.dimensions.x.toFixed(2)} x ${info.dimensions.y.toFixed(2)} x ${info.dimensions.z.toFixed(2)} m`,
-      );
-      console.log(`  Weight: ${info.weight.toFixed(1)} kg`);
-      console.log(`  Triangles: ${info.triangle_count}`);
-      console.log(`  Children: ${info.child_count}`);
-      if (info.particle_breakdown) {
-        console.log(`  Materials:`);
-        for (const [mat, pct] of Object.entries(info.particle_breakdown)) {
-          console.log(`    ${mat}: ${pct.toFixed(1)}%`);
-        }
+    // Transpile and execute the recipe to register it with the engine.
+    const recipe = await loadRecipe(artifactFile);
+    const artifactRef = typeof recipe === 'function' ? recipe() : recipe;
+
+    if (!artifactRef || typeof artifactRef.name !== 'string') {
+      console.error('\n  Recipe did not produce a valid artifact (expected { name: string })');
+      return;
+    }
+
+    const api = getParticleApi();
+    const info: ArtifactInfo = api.inspect(artifactRef);
+
+    console.log(
+      `\n  Dimensions: ${info.dimensions.x.toFixed(2)} x ${info.dimensions.y.toFixed(2)} x ${info.dimensions.z.toFixed(2)} m`,
+    );
+    console.log(`  Weight: ${info.weight.toFixed(1)} kg`);
+    console.log(`  Triangles: ${info.triangle_count}`);
+    console.log(`  Children: ${info.child_count}`);
+    if (info.particle_breakdown) {
+      console.log(`  Materials:`);
+      for (const [mat, pct] of Object.entries(info.particle_breakdown)) {
+        console.log(`    ${mat}: ${(pct as number).toFixed(1)}%`);
       }
     }
-  } catch {
-    console.log(
-      '\n  (Engine inspection requires native module — build with cargo build -p particle-napi)',
-    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`\n  Failed to load recipe: ${message}`);
   }
+
   console.log();
 }
 
@@ -80,35 +91,25 @@ function findProjectDir(): string {
 }
 
 /**
- * Recursively searches for a specific artifact file by name.
+ * Recursively searches for `<name>.artifact.ts` under the artifacts directory.
  */
-function scanForArtifact(dir: string, name: string): string[] {
-  if (!fs.existsSync(dir)) return [];
-  const results: string[] = [];
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...scanForArtifact(full, name));
-    } else if (entry.name === `${name}.artifact.ts`) {
-      results.push(full);
-    }
-  }
-  return results;
-}
+function findArtifactFile(dir: string, name: string): string | null {
+  const artifactDir = path.join(dir, 'artifacts');
+  if (!fs.existsSync(artifactDir)) return null;
 
-/**
- * Attempts to load the native particle engine.
- * Returns null if the native module has not been built yet.
- */
-function loadEngine(): unknown {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const native = require('../../../crates/particle-napi') as {
-      ParticleEngine: new () => unknown;
-    };
-    return new native.ParticleEngine();
-  } catch {
+  const search = (d: string): string | null => {
+    const entries = fs.readdirSync(d, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        const found = search(full);
+        if (found) return found;
+      } else if (entry.name === `${name}.artifact.ts`) {
+        return full;
+      }
+    }
     return null;
-  }
+  };
+
+  return search(artifactDir);
 }

@@ -1,9 +1,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { loadRecipe, getParticleApi } from '../recipe-loader';
 
 /**
  * Renders artifact preview images to PNG.
- * Falls back gracefully when the native engine is not available.
+ *
+ * Loads the .artifact.ts recipe file, executes it via the recipe loader to
+ * build the artifact in the engine, then calls preview() for each angle.
  */
 export async function preview(args: string[]): Promise<void> {
   const artifactName = args[0];
@@ -26,45 +29,102 @@ export async function preview(args: string[]): Promise<void> {
     ? ['front', 'back', 'left', 'right', 'top', 'bottom', 'perspective']
     : ['perspective'];
 
-  console.log(`Rendering preview: ${artifactName}`);
-  console.log(`  Size: ${width}x${height}`);
-  console.log(`  Angles: ${angles.join(', ')}`);
+  const dir = findProjectDir();
+
+  // Locate the .artifact.ts file for the requested artifact.
+  const artifactFile = findArtifactFile(dir, artifactName);
+  if (!artifactFile) {
+    console.error(`Artifact '${artifactName}' not found in ${path.join(dir, 'artifacts')}/`);
+    process.exit(1);
+  }
+
+  console.log(`Loading: ${path.relative(dir, artifactFile)}`);
 
   try {
-    const engine = loadEngine();
-    if (!engine) {
-      console.log('\n  Native engine not available. Build with: cargo build -p particle-napi');
-      console.log('  Preview will be available after building the native module.');
-      return;
+    // Transpile and execute the recipe; this registers the artifact with the engine.
+    const recipe = await loadRecipe(artifactFile);
+
+    // defineArtifact returns a factory function; call it with defaults to obtain the ref.
+    const artifactRef = typeof recipe === 'function' ? recipe() : recipe;
+
+    if (!artifactRef || typeof artifactRef.name !== 'string') {
+      console.error('Recipe did not produce a valid artifact (expected { name: string })');
+      process.exit(1);
     }
 
-    const e = engine as { preview: (name: string, angle: string, w: number, h: number) => Buffer };
+    const api = getParticleApi();
+
+    console.log(`Rendering: ${artifactRef.name} (${width}x${height})`);
+    console.log(`Angles: ${angles.join(', ')}`);
+
+    fs.mkdirSync(outDir, { recursive: true });
+
     for (const angle of angles) {
-      const png: Buffer = e.preview(artifactName, angle, width, height);
-      const filename = `${artifactName}_${angle}.png`;
-      const filepath = path.join(outDir, filename);
-      fs.writeFileSync(filepath, png);
-      console.log(`  Saved: ${filepath}`);
+      try {
+        const snapshot = api.preview(artifactRef, { angle, width, height });
+        if (snapshot.png.length > 0) {
+          const filename = `${artifactName}_${angle}.png`;
+          const filepath = path.join(outDir, filename);
+          fs.writeFileSync(filepath, snapshot.png);
+          console.log(`  Saved: ${filepath}`);
+        } else {
+          console.log(
+            `  ${angle}: empty render (engine may not support GPU rendering in this environment)`,
+          );
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.log(`  ${angle}: render failed — ${message}`);
+      }
     }
+
     console.log('\nDone!');
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error(`  Preview failed: ${message}`);
+    console.error(`Failed to load recipe: ${message}`);
+    process.exit(1);
   }
 }
 
 /**
- * Attempts to load the native particle engine.
- * Returns null if the native module has not been built yet.
+ * Walks up the directory tree looking for a particle project root.
  */
-function loadEngine(): unknown {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const native = require('../../../crates/particle-napi') as {
-      ParticleEngine: new () => unknown;
-    };
-    return new native.ParticleEngine();
-  } catch {
-    return null;
+function findProjectDir(): string {
+  let dir = process.cwd();
+  for (let i = 0; i < 10; i++) {
+    if (
+      fs.existsSync(path.join(dir, 'world.config.ts')) ||
+      fs.existsSync(path.join(dir, 'particles'))
+    ) {
+      return dir;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
   }
+  return process.cwd();
+}
+
+/**
+ * Recursively searches for `<name>.artifact.ts` under the artifacts directory.
+ */
+function findArtifactFile(dir: string, name: string): string | null {
+  const artifactDir = path.join(dir, 'artifacts');
+  if (!fs.existsSync(artifactDir)) return null;
+
+  const search = (d: string): string | null => {
+    const entries = fs.readdirSync(d, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        const found = search(full);
+        if (found) return found;
+      } else if (entry.name === `${name}.artifact.ts`) {
+        return full;
+      }
+    }
+    return null;
+  };
+
+  return search(artifactDir);
 }
