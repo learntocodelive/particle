@@ -24,3 +24,4 @@ pkg/
 
 # Native Node.js addons
 *.node
+packages/core/renders/
