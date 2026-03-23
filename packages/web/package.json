@@ -7,7 +7,8 @@
   "module": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "demo": "python3 -m http.server 8080 --directory demo"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

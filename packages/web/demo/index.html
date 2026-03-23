@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Particle Framework — WebGPU Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #111; color: #eee; font-family: monospace; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #info {
+      position: fixed; top: 10px; left: 10px; padding: 10px;
+      background: rgba(0,0,0,0.7); border-radius: 4px; font-size: 12px;
+      z-index: 10;
+    }
+    #error {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      padding: 20px; background: #300; border: 1px solid #600; border-radius: 8px;
+      display: none; text-align: center; max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <div>Particle Framework — WebGPU Demo</div>
+    <div id="stats">Initializing...</div>
+    <div style="margin-top: 5px; color: #888;">Drag to orbit • Scroll to zoom</div>
+  </div>
+  <div id="error"></div>
+  <canvas id="canvas"></canvas>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>

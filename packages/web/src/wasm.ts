@@ -33,8 +33,8 @@ export async function loadWasm(wasmUrl?: string): Promise<ParticleWasmModule> {
     // wasmModule = module as ParticleWasmModule;
     throw new Error('WASM module not yet built — use particle build:wasm first');
   } catch (e) {
-    console.warn('Particle WASM module not available:', (e as Error).message);
-    console.warn('Using placeholder renderer. Build WASM with: cargo build -p particle-wasm --target wasm32-unknown-unknown');
+    console.warn('Particle WASM module not available. Run the demo at packages/web/demo/index.html for WebGPU rendering.');
+    console.warn('To build WASM: cargo build -p particle-wasm --target wasm32-unknown-unknown');
 
     // Return a no-op placeholder so the API surface works
     wasmModule = {
