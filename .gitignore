@@ -21,3 +21,6 @@ pkg/
 # Rust
 *.d
 *.rlib
+
+# Native Node.js addons
+*.node

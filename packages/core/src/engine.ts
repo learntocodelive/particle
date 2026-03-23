@@ -12,7 +12,9 @@ export function getEngine(): any {
     try {
       // Try to load the native napi module
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const native = require('../../crates/particle-napi');
+      const nativePath = require('path').resolve(__dirname, '../../../crates/particle-napi');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const native = require(nativePath);
       engineInstance = new native.ParticleEngine();
     } catch {
       // Fallback: in-memory mock for type-checking and development
