@@ -4,6 +4,7 @@
 //! and the operations vocabulary (shape, place, compose).
 
 pub mod artifact;
+pub mod binary;
 pub mod chunk;
 pub mod coordinates;
 pub mod daynight;
